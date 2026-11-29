@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+
+.env
+
+received_*
+sample.txt
+test.jpg
+test.pdf
+
+.vscode/
