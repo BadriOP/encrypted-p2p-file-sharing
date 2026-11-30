@@ -1,6 +1,14 @@
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="Encrypted P2P File Sharing")
+
+app.mount(
+    "/frontend",
+    StaticFiles(directory="frontend"),
+    name="frontend"
+)
 
 connected_peers = []
 
@@ -10,9 +18,7 @@ peer_public_keys = {}
 
 @app.get("/")
 def home():
-    return {
-        "message": "Encrypted P2P File Sharing Platform is running"
-    }
+     return FileResponse("frontend/index.html")
 
 
 @app.websocket("/ws")

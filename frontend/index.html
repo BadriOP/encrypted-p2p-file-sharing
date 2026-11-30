@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Encrypted P2P File Sharing</title>
+
+    <link rel="stylesheet" href="/frontend/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Encrypted P2P File Sharing</h1>
+
+        <p class="subtitle">
+            Secure peer-to-peer communication and file transfer
+        </p>
+
+        <div class="status">
+            <span class="dot"></span>
+            <span id="connectionStatus">Connecting...</span>
+        </div>
+
+        <div class="card">
+
+            <h2>Messages</h2>
+
+            <div id="messages" class="messages">
+                <p>Waiting for connection...</p>
+            </div>
+
+            <div class="message-box">
+                <input type="text" id="messageInput" placeholder="Enter your message...">
+
+                <button onclick="sendMessage()">
+                    Send
+                </button>
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h2>Secure File Transfer</h2>
+
+            <input type="file" id="fileInput">
+
+            <button onclick="sendFile()">
+                Encrypt & Send File
+            </button>
+
+            <p id="fileStatus"></p>
+
+        </div>
+
+        <div class="security">
+
+            <h3>Security Features</h3>
+
+            <ul>
+                <li>✓ X25519 Key Exchange</li>
+                <li>✓ HKDF Shared Key Derivation</li>
+                <li>✓ AES-256-GCM Encryption</li>
+                <li>✓ SHA-256 File Integrity Verification</li>
+            </ul>
+
+        </div>
+
+    </div>
+
+    <script src="/frontend/script.js"></script>
+</body>
+
+</html>

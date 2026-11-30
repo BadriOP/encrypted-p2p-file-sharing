@@ -9,6 +9,7 @@ asyncio.set_event_loop_policy(
 )
 
 from backend.encryption import encrypt_data, decrypt_data
+from backend.integrity import calculate_file_hash
 from backend.key_exchange import (
     generate_key_pair,
     serialize_public_key,
@@ -32,10 +33,15 @@ async def receive_messages(websocket, shared_key):
 
         # File start
         elif message.startswith("FILE_START:"):
-            filename = message.split(":", 1)[1]
+            parts = message.split(":", 2)
+
+            filename = parts[1]
+            original_hash = parts[2]
+
             encrypted_data = bytearray()
 
             print(f"\nReceiving encrypted file: {filename}")
+    
 
         # File chunk
         elif message.startswith("FILE_CHUNK:"):
@@ -58,14 +64,29 @@ async def receive_messages(websocket, shared_key):
                     shared_key
                 )
 
-                output_file = f"received_{filename}"
-
-                with open(output_file, "wb") as file:
-                    file.write(decrypted_data)
-
-                print(
-                    f"File decrypted and received: {output_file}"
+                # Calculate received file hash
+                received_hash = calculate_file_hash(
+                    decrypted_data
                 )
+
+                if received_hash == original_hash:
+                
+                    output_file = f"received_{filename}"
+
+                    with open(output_file, "wb") as file:
+                        file.write(decrypted_data)
+
+                    print(
+                        f"File decrypted and received: {output_file}"
+                    )
+
+                    print("File integrity verified!")
+                    print("SHA-256 hash matched.")
+
+                else:
+                
+                    print("File integrity check failed!")
+                    print("SHA-256 hash does not match.")
 
             except Exception as e:
                 print(f"File decryption failed: {e}")
@@ -105,6 +126,10 @@ async def send_messages(websocket, shared_key):
             with open(filepath, "rb") as file:
                 original_data = file.read()
 
+            # Calculate file hash
+            file_hash = calculate_file_hash(original_data)
+
+
             # Encrypt file
             nonce, encrypted_data = encrypt_data(
                 original_data,
@@ -113,7 +138,7 @@ async def send_messages(websocket, shared_key):
 
             # Send filename
             await websocket.send(
-                f"FILE_START:{filename}"
+                f"FILE_START:{filename}:{file_hash}"
             )
 
             # Send encrypted chunks
